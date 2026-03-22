@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Voter - Online Voting System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="admin-sidebar">
+        <div class="admin-logo">
+            <i class="fas fa-vote-yea"></i>
+            <span>Admin Panel</span>
+        </div>
+        
+        <nav class="admin-nav">
+            <a href="{{ url_for('admin_dashboard') }}">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="{{ url_for('register_voter') }}" class="active">
+                <i class="fas fa-user-plus"></i> Register Voter
+            </a>
+            <a href="{{ url_for('manage_parties') }}">
+                <i class="fas fa-flag"></i> Manage Parties
+            </a>
+            <a href="{{ url_for('view_results') }}">
+                <i class="fas fa-chart-bar"></i> View Results
+            </a>
+            <a href="{{ url_for('admin_logout') }}">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </nav>
+    </div>
+    
+    <div class="admin-content">
+        <div class="admin-header">
+            <h1>Register New Voter</h1>
+        </div>
+        
+        <div class="card">
+            <div class="msg">{{ msg }}</div>
+            
+            <form action="{{ url_for('register_voter') }}" method="post">
+                <div class="form-group">
+                    <label for="voter_id">Voter ID</label>
+                    <input type="text" id="voter_id" name="voter_id" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="tel" id="phone" name="phone" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                
+                <button type="submit" class="btn primary-btn">
+                    <i class="fas fa-user-plus"></i> Register Voter
+                </button>
+            </form>
+            
+            <div class="bulk-registration">
+                <h3>Bulk Registration</h3>
+                <p>Upload a CSV file to register multiple voters at once.</p>
+                
+                <form action="{{ url_for('register_voter_bulk') }}" method="post" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="csv_file">CSV File</label>
+                        <input type="file" id="csv_file" name="csv_file" accept=".csv" required>
+                    </div>
+                    
+                    <button type="submit" class="btn secondary-btn">
+                        <i class="fas fa-upload"></i> Upload CSV
+                    </button>
+                </form>
+                
+                <div class="csv-template">
+                    <a href="{{ url_for('static', filename='templates/voter_template.csv') }}">
+                        <i class="fas fa-download"></i> Download CSV Template
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>Registered Voters</h2>
+            
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Voter ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Voted</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="votersTable">
+                        <tr>
+                            <td colspan="6">Loading voters...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Fetch voters data
+        fetch('/admin/api/voters')
+            .then(response => response.json())
+            .then(data => {
+                const tableBody = document.getElementById('votersTable');
+                tableBody.innerHTML = '';
+                
+                if (data.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="6">No voters registered yet.</td></tr>';
+                    return;
+                }
+                
+                data.forEach(voter => {
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>${voter.voter_id}</td>
+                        <td>${voter.name}</td>
+                        <td>${voter.email}</td>
+                        <td>${voter.phone}</td>
+                        <td>${voter.has_voted ? '<span class="badge green">Yes</span>' : '<span class="badge gray">No</span>'}</td>
+                        <td>
+                            <button class="btn-icon edit-btn" data-id="${voter.voter_id}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon delete-btn" data-id="${voter.voter_id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    
+                    tableBody.appendChild(row);
+                });
+                
+                // Add event listeners for edit and delete buttons
+                document.querySelectorAll('.edit-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const voterId = this.getAttribute('data-id');
+                        // Open edit modal or redirect to edit page
+                        alert(`Edit voter with ID: ${voterId}`);
+                    });
+                });
+                
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const voterId = this.getAttribute('data-id');
+                        if (confirm(`Are you sure you want to delete voter with ID: ${voterId}?`)) {
+                            // Send delete request
+                            fetch(`/admin/delete_voter/${voterId}`, {
+                                method: 'DELETE'
+                            })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    // Remove row from table
+                                    this.closest('tr').remove();
+                                } else {
+                                    alert('Failed to delete voter.');
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error:', error);
+                                alert('An error occurred while deleting voter.');
+                            });
+                        }
+                    });
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching voters:', error);
+                document.getElementById('votersTable').innerHTML = 
+                    '<tr><td colspan="6">Error loading voters. Please try again.</td></tr>';
+            });
+    </script>
+</body>
+</html>

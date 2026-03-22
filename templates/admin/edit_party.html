@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Standard meta tags for responsive design -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Party - Online Voting System</title>
+
+    <!-- Link to the global stylesheet (same as all other pages) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Font Awesome icons CDN (same version used across the project) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- ====== SIDEBAR NAVIGATION ====== -->
+    <!-- Same sidebar used on all admin pages for consistency -->
+    <div class="admin-sidebar">
+        <div class="admin-logo">
+            <i class="fas fa-vote-yea"></i>
+            <span>Admin Panel</span>
+        </div>
+        
+        <nav class="admin-nav">
+            <!-- Dashboard link (not active on this page) -->
+            <a href="{{ url_for('admin_dashboard') }}">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <!-- Register Voter link -->
+            <a href="{{ url_for('register_voter') }}">
+                <i class="fas fa-user-plus"></i> Register Voter
+            </a>
+            <!-- Manage Parties link — marked "active" since we're editing a party -->
+            <a href="{{ url_for('manage_parties') }}" class="active">
+                <i class="fas fa-flag"></i> Manage Parties
+            </a>
+            <!-- View Results link -->
+            <a href="{{ url_for('view_results') }}">
+                <i class="fas fa-chart-bar"></i> View Results
+            </a>
+            <!-- Logout link -->
+            <a href="{{ url_for('admin_logout') }}">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </nav>
+    </div>
+    
+    <!-- ====== MAIN CONTENT AREA ====== -->
+    <div class="admin-content">
+        <!-- Page header -->
+        <div class="admin-header">
+            <h1>Edit Party</h1>
+        </div>
+        
+        <div class="card">
+            <h2>Edit: {{ party.party_name }}</h2>
+            
+            <!-- 
+                Edit form that POSTs to the same edit_party route.
+                The party_id is passed in the URL so Flask knows which party to update.
+                method="post" triggers the POST branch of the edit_party() function.
+            -->
+            <form action="{{ url_for('edit_party', party_id=party.party_id) }}" method="post">
+                
+                <!-- Party Name Field — pre-filled with current value using Jinja2's {{ }} -->
+                <div class="form-group">
+                    <label for="party_name">Party Name</label>
+                    <input type="text" id="party_name" name="party_name" 
+                           value="{{ party.party_name }}" required>
+                </div>
+                
+                <!-- Party Symbol Field — pre-filled with current symbol (emoji or text) -->
+                <div class="form-group">
+                    <label for="party_symbol">Party Symbol (emoji or short text)</label>
+                    <input type="text" id="party_symbol" name="party_symbol" 
+                           value="{{ party.party_symbol }}" required>
+                </div>
+                
+                <!-- Submit button to save changes -->
+                <button type="submit" class="btn primary-btn">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+                
+                <!-- Cancel link — goes back to manage parties page without saving -->
+                <a href="{{ url_for('manage_parties') }}" class="btn secondary-btn">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Parties - Online Voting System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="admin-sidebar">
+        <div class="admin-logo">
+            <i class="fas fa-vote-yea"></i>
+            <span>Admin Panel</span>
+        </div>
+        
+        <nav class="admin-nav">
+            <a href="{{ url_for('admin_dashboard') }}">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="{{ url_for('register_voter') }}">
+                <i class="fas fa-user-plus"></i> Register Voter
+            </a>
+            <a href="{{ url_for('manage_parties') }}" class="active">
+                <i class="fas fa-flag"></i> Manage Parties
+            </a>
+            <a href="{{ url_for('view_results') }}">
+                <i class="fas fa-chart-bar"></i> View Results
+            </a>
+            <a href="{{ url_for('admin_logout') }}">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </nav>
+    </div>
+    
+    <div class="admin-content">
+        <div class="admin-header">
+            <h1>Manage Parties</h1>
+        </div>
+        
+        <div class="card">
+            <h2>Add New Party</h2>
+            
+            <div class="msg">{{ msg }}</div>
+            
+            <form action="{{ url_for('manage_parties') }}" method="post">
+                <div class="form-group">
+                    <label for="party_name">Party Name</label>
+                    <input type="text" id="party_name" name="party_name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="party_symbol">Party Symbol (emoji or short text)</label>
+                    <input type="text" id="party_symbol" name="party_symbol" required>
+                </div>
+                
+                <button type="submit" class="btn primary-btn">
+                    <i class="fas fa-plus-circle"></i> Add Party
+                </button>
+            </form>
+        </div>
+        
+        <div class="card">
+            <h2>Existing Parties</h2>
+            
+            <div class="parties-grid admin-parties">
+                {% for party in parties %}
+                <div class="party-card admin-party">
+                    <div class="party-symbol">{{ party.party_symbol }}</div>
+                    <div class="party-name">{{ party.party_name }}</div>
+                    <div class="party-votes">Votes: {{ party.votes }}</div>
+                    <div class="party-actions">
+                        <a href="{{ url_for('edit_party', party_id=party.party_id) }}" class="btn-icon">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{{ url_for('delete_party', party_id=party.party_id) }}" class="btn-icon" onclick="return confirm('Are you sure you want to delete this party?');">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

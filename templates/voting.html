@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cast Your Vote - Online Voting System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="header">
+        <h1>Cast Your Vote</h1>
+    </div>
+    
+    <div class="container">
+        <div class="card">
+            <h2>Select a Party to Vote</h2>
+            <p>Click on a party to cast your vote. This action cannot be undone.</p>
+            
+            <form action="{{ url_for('voting_page') }}" method="post" id="votingForm">
+                <div class="parties-grid">
+                    {% for party in parties %}
+                    <div class="party-card">
+                        <input type="radio" id="party{{ party.party_id }}" name="party" value="{{ party.party_id }}" required>
+                        <label for="party{{ party.party_id }}">
+                            <div class="party-symbol">{{ party.party_symbol }}</div>
+                            <div class="party-name">{{ party.party_name }}</div>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="confirmation-box" id="confirmationBox" style="display: none;">
+                    <h3>Confirm Your Vote</h3>
+                    <p>You are about to vote for: <span id="selectedParty"></span></p>
+                    <p>This action cannot be undone. Are you sure?</p>
+                    
+                    <div class="confirmation-actions">
+                        <button type="button" class="btn secondary-btn" id="cancelBtn">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                        <button type="submit" class="btn primary-btn">
+                            <i class="fas fa-check"></i> Confirm Vote
+                        </button>
+                    </div>
+                </div>
+                
+                <button type="button" class="btn primary-btn" id="submitBtn">
+                    <i class="fas fa-vote-yea"></i> Submit Vote
+                </button>
+            </form>
+            
+            <div class="logout-section">
+                <a href="{{ url_for('logout') }}" class="btn secondary-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>&copy; 2025 Online Voting System. All rights reserved.</p>
+    </div>
+    
+    <script>
+        document.getElementById('submitBtn').addEventListener('click', function() {
+            const form = document.getElementById('votingForm');
+            const selectedParty = document.querySelector('input[name="party"]:checked');
+            
+            if (!selectedParty) {
+                alert('Please select a party to vote.');
+                return;
+            }
+            
+            const partyName = document.querySelector('label[for="party' + selectedParty.value + '"] .party-name').textContent;
+            document.getElementById('selectedParty').textContent = partyName;
+            
+            document.getElementById('confirmationBox').style.display = 'block';
+            document.getElementById('submitBtn').style.display = 'none';
+        });
+        
+        document.getElementById('cancelBtn').addEventListener('click', function() {
+            document.getElementById('confirmationBox').style.display = 'none';
+            document.getElementById('submitBtn').style.display = 'block';
+        });
+    </script>
+</body>
+</html>
